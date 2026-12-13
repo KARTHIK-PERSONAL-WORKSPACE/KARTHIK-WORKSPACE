@@ -1,0 +1,28 @@
+/* Print / "Save as PDF" — a clean, ink-on-paper version of the page. */
+@media print {
+  @page {
+    margin: 14mm 12mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  /* Overlays (drawer, menus, snackbars) never belong in the printout. */
+  .MuiModal-root,
+  .MuiPopover-root,
+  .MuiSnackbar-root,
+  .MuiTooltip-popper {
+    display: none !important;
+  }
+
+  section {
+    padding-top: 24px !important;
+    padding-bottom: 24px !important;
+  }
+
+  a {
+    color: inherit !important;
+  }
+}

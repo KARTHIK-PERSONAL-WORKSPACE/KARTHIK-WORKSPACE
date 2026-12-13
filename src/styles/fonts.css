@@ -1,0 +1,20 @@
+/*
+ * Local variable fonts (src/assets/fonts).
+ * Outfit carries the interface and headings; Plus Jakarta Sans Italic is
+ * reserved for editorial accents and placeholder text.
+ */
+@font-face {
+  font-family: 'Outfit';
+  src: url('../assets/fonts/Outfit-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../assets/fonts/PlusJakartaSans-Italic-VariableFont_wght.ttf') format('truetype');
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}

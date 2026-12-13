@@ -1,0 +1,76 @@
+# Professional Experience & Project Portfolio
+
+Scope: work at SNR Edatas Private Limited, May 2025 to present.
+
+Single-page portfolio built with React 19, Vite, Material UI 9 and Lucide icons.
+Frontend only: no backend, API or database.
+
+```powershell
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # production build in dist/
+npm run lint
+```
+
+## Editing content
+
+All content lives in `src/data/`. Components never hold content.
+
+| File | What it controls |
+| --- | --- |
+| `profile.js` | Name, designation, organisation, work mode, joining date, introduction, areas of expertise |
+| `projects.js` | One object per project (role, summary, technologies, evidence…) |
+| `categories.js` | Project categories (editable, add or remove freely) |
+| `statuses.js` | Project status labels and colour tone |
+| `brand.js` | Organization name and logos (`assets/images/snr-logo-xl.svg` full logo, `snr-logo-sm.svg` emblem) used in the hero and as the favicon |
+| `skills.js` | Technologies grouped by work area. Drives the Technical Exposure area stats (click an area to highlight it), the technology tiles (one icon tile per technology, coloured by area) and the scrolling band; areas with no technologies are hidden. Tile icons are mapped in `components/TechnicalExposure/technologyIcons.js` |
+| `contributions.js` | Organizational responsibilities, each placed in a stage (`plan`, `deliver`, `coordinate`). Shown as a simple tree diagram, a branch per stage |
+| `timeline.js` | Professional journey milestones |
+| `evidence.js` | Evidence types used in each project's detail panel |
+| `navigation.js` | Sticky navigation items |
+
+**Key projects:** set `featured: true` on a project to mark it "Key" in the
+project table (the "Key projects" toggle filters to these). Set `verified: true` and `source` once details are confirmed,
+and the project gets a verified badge.
+
+**Placeholders:** any text in `[square brackets]` is a placeholder and shows in
+muted italics. Replace it with verified information.
+
+**Joining date:** use `'YYYY-MM'` (e.g. `'2023-03'`) and the experience period
+in the overview is calculated for you.
+
+**Evidence** (shown in a project's detail panel): give an item either `url: 'https://…'` or `file: 'name.pdf'`
+(and put the file in `public/evidence/`). Items with neither are listed as
+"link pending". They never become broken links.
+
+**Project register:** projects show as uniform cards (line glyph, number,
+name, short description, category and status), 8 at a time with "Show more".
+The glyph is picked with `illustration` (see ProjectDirectory/ProjectGlyph.jsx);
+a `live` link adds an "Open live application" button. Screenshot covers
+live in `public/projects/<id>/` and are set with `cover` on each project; see
+`public/projects/README.md`.
+
+**Collecting project details:** `docs/project-collection/COLLECTION_PROMPT.md`
+is a prompt to run in Claude Code where the project folders live; it produces
+a `portfolio-export` folder (spec + screenshots) to bring back here.
+`PROJECT_SPEC_TEMPLATE.md` is the same format for filling in by hand. One search box
+(name, role, description), a Filters panel (category, status, technology,
+key projects, sort order) and CSV export. The technology list is built from each project's
+`technologies`.
+
+**Deep links:** every project can be linked directly, e.g. `/#project-03`.
+
+**PDF:** the print button (or Ctrl+P) gives a clean print layout with every
+project expanded. Choose "Save as PDF".
+
+## Structure
+
+```
+src/
+  components/   one folder per section, plus common/ (shared building blocks)
+  data/         content (index.js normalises it once at load)
+  hooks/        active section, filters, project selection
+  styles/       local fonts and print stylesheet
+  theme/        design tokens and MUI theme
+  utils/        pure helpers (dates, search, evidence, placeholders, metrics)
+```
