@@ -30,6 +30,35 @@ function VerificationNote({ project }) {
 
 /** Link to the running application, opened in a new tab. */
 function LiveLink({ live }) {
+  if (!live.url) {
+    // Live and in use, with no public link to open.
+    return (
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 1.5, rowGap: 0.75, mt: 2 }}>
+        <Box
+          sx={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 1,
+            px: 1.5,
+            py: 0.75,
+            borderRadius: 1,
+            bgcolor: 'custom.successSoft',
+            color: 'custom.success',
+            fontSize: '0.875rem',
+            fontWeight: 600,
+          }}
+        >
+          <Globe size={16} strokeWidth={1.8} aria-hidden />
+          Live application
+        </Box>
+        {live.note && (
+          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+            {live.note}
+          </Typography>
+        )}
+      </Box>
+    );
+  }
   const host = live.url.replace(/^https:\/\//, '').replace(/\/$/, '');
   return (
     <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 1.5, rowGap: 0.75, mt: 2 }}>

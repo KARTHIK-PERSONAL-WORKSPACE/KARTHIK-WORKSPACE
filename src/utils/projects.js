@@ -25,11 +25,16 @@ export function resolveCover(cover) {
   return `${import.meta.env.BASE_URL}projects/${value.split('/').map(encodeURIComponent).join('/')}`;
 }
 
-/** Live application link: only absolute https:// URLs are kept. */
+/**
+ * Live application: an absolute https:// link, or `inUse: true` for an
+ * application that is live and in use but has no public link to share.
+ */
 export function resolveLive(live) {
   const url = typeof live?.url === 'string' ? live.url.trim() : '';
-  if (!/^https:\/\/[^\s]+$/i.test(url)) return null;
-  return { url, note: typeof live.note === 'string' ? live.note : '' };
+  const note = typeof live?.note === 'string' ? live.note : '';
+  if (/^https:\/\/[^\s]+$/i.test(url)) return { url, note };
+  if (live?.inUse === true) return { url: '', note };
+  return null;
 }
 
 const toList = (value) => (Array.isArray(value) ? value.filter(hasContent) : []);

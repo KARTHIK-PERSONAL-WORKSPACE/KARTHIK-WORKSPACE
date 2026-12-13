@@ -71,7 +71,7 @@ const showreel = {
       motif: 'dots',
       chapter: 'Projects',
       narration:
-        '{live} applications are live today, from a 3D digital twin for railway stations to inventory, visitor and certificate systems. The other {notLive} are in testing, waiting on cloud and infrastructure setup, or running on local workstations.',
+        '{live} applications are live today, from a 3D digital twin for railway stations to network monitoring, inventory, visitor and certificate systems. The other {notLive} are in testing, waiting on cloud and infrastructure setup, or running on local workstations.',
       hold: 1.5,
     },
     {

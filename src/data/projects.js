@@ -11,7 +11,8 @@
  *   cover: 'project-01/cover.webp', // image in public/projects/ (or an https:// link);
  *                                  // without one, the project's illustration is shown
  *   illustration: 'railway',       // drawing from ProjectDirectory/ProjectIllustration.jsx
- *   live: { url: 'https://…', note: 'Sign-in required' }, // live application, optional
+ *   live: { url: 'https://…', note: 'Sign-in required' }, // live application, optional;
+ *                                  // { inUse: true, note: '…' } when it is live but has no public link
  *   category: 'software',          // id from data/categories.js
  *   role: 'My role on this project',
  *   period: 'Mar 2025 — Present',
@@ -227,9 +228,11 @@ const projects = [
     id: 'project-04',
     illustration: 'network',
     name: 'NMS Enterprise',
+    // Live and used by its users; no public link to share.
+    live: { inUse: true, note: 'In use by its users' },
     tagline: 'Network management and monitoring system',
     category: 'monitoring',
-    status: 'tbc',
+    status: 'production',
     period: 'Jul 2025 — Oct 2026',
     featured: true,
     source: GITHUB,
