@@ -124,6 +124,25 @@ function ProjectsOverview({ onOpenProject }) {
           </JoinedList>
         </Box>
       )}
+
+      {projects.length > live.length && (profile.notLiveReasons ?? []).length > 0 && (
+        <Box sx={{ mt: 3.5 }}>
+          <Heading>Not live yet · {projects.length - live.length}</Heading>
+          <Typography variant="body2" sx={{ mb: 1.5, color: 'text.secondary' }}>
+            The other projects are not public yet, for one of these reasons:
+          </Typography>
+          <JoinedList label="Why the other projects are not live yet">
+            {profile.notLiveReasons.map((reason) => (
+              <Box component="li" key={reason.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 2, py: 1.25 }}>
+                <Box sx={{ width: 30, height: 30, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: 1, bgcolor: 'custom.accentSoft', color: 'custom.accent' }}>
+                  <DataIcon name={reason.icon} size={16} strokeWidth={1.7} />
+                </Box>
+                <Typography sx={{ fontSize: '0.96rem' }}>{reason.label}</Typography>
+              </Box>
+            ))}
+          </JoinedList>
+        </Box>
+      )}
     </>
   );
 }

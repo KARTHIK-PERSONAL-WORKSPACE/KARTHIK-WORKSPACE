@@ -49,6 +49,14 @@ const profile = {
   metrics: {
     projectsLabel: '20+',
   },
+
+  // Why the projects without a live link are not live yet. Shown in the
+  // Projects overview and the overview film.
+  notLiveReasons: [
+    { id: 'testing', label: 'In testing', icon: 'testing' },
+    { id: 'cloud', label: 'Cloud and infrastructure being arranged', icon: 'cloud' },
+    { id: 'local', label: 'Running on local workstation setups', icon: 'server' },
+  ],
 };
 
 export default profile;

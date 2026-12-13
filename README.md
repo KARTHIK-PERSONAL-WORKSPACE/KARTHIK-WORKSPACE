@@ -28,6 +28,7 @@ All content lives in `src/data/`. Components never hold content.
 | `timeline.js` | Professional journey milestones |
 | `evidence.js` | Evidence types used in each project's detail panel |
 | `navigation.js` | Sticky navigation items |
+| `showreel.js` | Script for the overview film (one narration line per scene; `{words}` are filled from the data) |
 
 **Key projects:** set `featured: true` on a project to mark it "Key" in the
 project table (the "Key projects" toggle filters to these). Set `verified: true` and `source` once details are confirmed,
@@ -57,6 +58,21 @@ a `portfolio-export` folder (spec + screenshots) to bring back here.
 (name, role, description), a Filters panel (category, status, technology,
 key projects, sort order) and CSV export. The technology list is built from each project's
 `technologies`.
+
+**Overview film:** "Watch the overview" beside *At a glance* opens a full-screen
+film of about a minute and a half: the SNR logo, profile, the numbers, the
+journey, expertise, projects, technologies and contributions, all drawn from
+`src/data`, so it updates itself. Everything lives in `src/components/Showreel/`
+and needs no video or audio files:
+- **Picture:** animated in code. It's 16:9 on wide screens and taller on phones.
+- **Voice-over:** uses the browser's own speech voices; natural voices in Edge
+  and Chrome sound best.
+- **Music:** generated live with the Web Audio API.
+- **Captions:** on by default. Viewers can switch the voice, music and
+  captions off.
+
+Keys: Space play/pause, ← → chapters, C captions, M mute, Esc close. Change
+the words in `src/data/showreel.js`.
 
 **Deep links:** every project can be linked directly, e.g. `/#project-03`.
 

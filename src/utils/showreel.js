@@ -1,6 +1,6 @@
 import { experienceDuration, formatMonthYear } from './date';
 
-const WORDS_PER_SECOND = 2.5; // a calm narration pace
+const WORDS_PER_SECOND = 2.3; // a calm, clear narration pace, with short pauses
 const LEAD_IN = 1.2; // seconds before the voice starts in each scene
 const TAIL = 1.4; // seconds of picture after the line ends
 const MIN_SCENE = 6;
@@ -34,6 +34,7 @@ export function showreelFacts({ profile, projects, skills, contributions }) {
     // "20+" reads as "more than 20" when spoken.
     projectsSpoken: projectsMatch ? `more than ${projectsMatch[1]}` : projectsLabel,
     live: String(projects.filter((project) => project.live).length),
+    notLive: String(projects.filter((project) => !project.live).length),
     domains: String(groups.length),
     technologies: String(groups.reduce((sum, group) => sum + group.technologies.length, 0)),
     responsibilities: String(contributions.length),

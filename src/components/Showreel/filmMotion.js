@@ -38,6 +38,44 @@ export const pushIn = keyframes`
   from { transform: scale(1); }
   to { transform: scale(1.045); }
 `;
+export const sweep = keyframes`
+  from { transform: translateX(-120%); }
+  to { transform: translateX(480%); }
+`;
+export const lensOpen = keyframes`
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0); }
+`;
+export const shine = keyframes`
+  from { transform: translateX(-150%) skewX(-18deg); }
+  to { transform: translateX(350%) skewX(-18deg); }
+`;
+export const tracking = keyframes`
+  from { letter-spacing: 0.7em; opacity: 0; }
+  to { letter-spacing: 0.16em; opacity: 1; }
+`;
+/** A signal moving down the stack rail, again and again. */
+export const travel = keyframes`
+  0% { top: 0%; opacity: 0; }
+  8% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+`;
+/** A layer lighting up as the signal passes it. */
+export const pulse = keyframes`
+  0%, 100% { opacity: 0; }
+  6% { opacity: 1; }
+  22% { opacity: 0; }
+`;
+/** Endless horizontal drift for the technology streams (content is doubled). */
+export const drift = keyframes`
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+`;
+export const ring = keyframes`
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(1.5); opacity: 0; }
+`;
 export const crossIn = keyframes`
   from { opacity: 0; filter: blur(10px); }
   to { opacity: 1; filter: none; }

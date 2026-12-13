@@ -7,6 +7,7 @@ import PlaceholderText from '../common/PlaceholderText';
 import Reveal from '../common/Reveal';
 import OverviewMetrics from '../Overview/OverviewMetrics';
 import ExpertiseGrid from './ExpertiseGrid';
+import WatchFilmButton from '../Showreel/WatchFilmButton';
 
 const META = [
   { icon: 'organization', value: profile.organization, image: brand.mark },
@@ -115,9 +116,15 @@ export default function Introduction() {
               </Box>
             </Grid>
             <Grid size={{ xs: 12, lg: 5 }} sx={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography variant="overline" component="p" sx={{ mb: 2, color: 'custom.accent' }}>
-                At a glance
-              </Typography>
+              {/* The film link is pulled into the overline's height so both columns still start level. */}
+              <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
+                <Typography variant="overline" component="p" sx={{ color: 'custom.accent' }}>
+                  At a glance
+                </Typography>
+                <Box sx={{ height: 0, display: 'flex', alignItems: 'center' }}>
+                  <WatchFilmButton />
+                </Box>
+              </Box>
               <Box sx={{ flex: 1 }}>
                 <OverviewMetrics />
               </Box>

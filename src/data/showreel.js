@@ -6,8 +6,11 @@
  *
  * Words in {braces} are filled in from the data when the film is built:
  *   {name} {designation} {organization} {workMode} {location}
- *   {since} {experience} {projects} {live} {domains} {technologies}
- *   {responsibilities}
+ *   {since} {experience} {projects} {live} {notLive} {domains}
+ *   {technologies} {responsibilities}
+ *
+ * The film opens with a self-introduction. The company is shown by its logo,
+ * so the narration does not need to name it.
  *
  * `scene` picks the visual (components/Showreel/scenes). Durations are
  * worked out from the narration length; `hold` adds extra seconds.
@@ -19,14 +22,14 @@ const showreel = {
       id: 'intro',
       scene: 'intro',
       chapter: 'Opening',
-      narration: '{organization}. A professional overview, from {since} to today.',
+      narration: "Hi, I'm {name}, a {designation}. This is my professional journey, from {since} to today.",
       hold: 1.5,
     },
     {
       id: 'profile',
       scene: 'profile',
       chapter: 'Profile',
-      narration: "I'm {name}, a {designation}, working {workMode} in {location}.",
+      narration: 'I work {workMode} in {location}, building full-stack web, mobile and GenAI applications.',
     },
     {
       id: 'glance',
@@ -52,8 +55,9 @@ const showreel = {
       id: 'projects',
       scene: 'projects',
       chapter: 'Projects',
-      narration: '{live} of these applications are live today, from a 3D digital twin for railway stations to inventory, visitor and certificate systems.',
-      hold: 1,
+      narration:
+        '{live} applications are live today, from a 3D digital twin for railway stations to inventory, visitor and certificate systems. The other {notLive} are in testing, waiting on cloud and infrastructure setup, or running on local workstations.',
+      hold: 1.5,
     },
     {
       id: 'technologies',
