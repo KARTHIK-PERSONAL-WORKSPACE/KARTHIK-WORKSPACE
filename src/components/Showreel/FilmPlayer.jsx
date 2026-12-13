@@ -71,8 +71,11 @@ function ControlButton({ label, onClick, children }) {
  * The overview film: a full-screen player that plays the scenes in order with
  * voice-over, background music and captions. Space plays or pauses, the
  * arrow keys move between chapters, C toggles captions, M mutes, Esc closes.
+ *
+ * `render` is for recording the MP4 (scripts/render-film): no audio, no
+ * controls and no end buttons; the voice and music are added by ffmpeg.
  */
-export default function FilmPlayer({ onClose }) {
+export default function FilmPlayer({ onClose, render = false }) {
   const { scenes, total } = film;
   const [reduced] = useState(prefersReducedMotion);
   const [voiceSupported] = useState(() => typeof window !== 'undefined' && 'speechSynthesis' in window);
@@ -87,7 +90,7 @@ export default function FilmPlayer({ onClose }) {
 
   const timeRef = useRef(0);
   const playingRef = useRef(true);
-  const voiceRef = useRef(true);
+  const voiceRef = useRef(!render);
   const spokenRef = useRef(-1);
   const holdRef = useRef(0);
   const interruptedRef = useRef(false);
@@ -104,6 +107,7 @@ export default function FilmPlayer({ onClose }) {
 
   // Audio: created once when the film opens, released when it closes.
   useEffect(() => {
+    if (render) return undefined;
     const narrator = createNarrator();
     const score = createAmbientScore();
     narratorRef.current = narrator;
@@ -113,7 +117,7 @@ export default function FilmPlayer({ onClose }) {
       narrator.dispose();
       score?.close();
     };
-  }, []);
+  }, [render]);
 
   // The clock: advances the film, starts each voice line, and waits briefly
   // for a line to finish before moving on, so the voice is never cut off.
@@ -265,7 +269,7 @@ export default function FilmPlayer({ onClose }) {
     scheduleHide();
     return () => window.clearTimeout(hideTimer.current);
   }, [scheduleHide]);
-  const showChrome = chrome || !playing;
+  const showChrome = !render && (chrome || !playing);
 
   // Keys work as soon as the film opens.
   useEffect(() => {
@@ -389,7 +393,7 @@ export default function FilmPlayer({ onClose }) {
           )}
 
           {/* Paused */}
-          {!playing && !ended && (
+          {!render && !playing && !ended && (
             <Box aria-hidden sx={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', bgcolor: 'rgba(8, 17, 31, 0.16)' }}>
               <Box sx={{ width: 'max(60px, calc(var(--u) * 12))', height: 'max(60px, calc(var(--u) * 12))', borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: 'rgba(14, 27, 51, 0.84)', color: '#fff' }}>
                 <Play size={26} style={{ marginLeft: 3 }} />
@@ -398,7 +402,7 @@ export default function FilmPlayer({ onClose }) {
           )}
 
           {/* End: watch again or go to the portfolio */}
-          {ended && (
+          {!render && ended && (
             <Box
               onClick={(event) => event.stopPropagation()}
               sx={{ position: 'absolute', left: 0, right: 0, bottom: `calc(${CONTROLS}px + var(--u) * 6)`, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1.5, px: 2, cursor: 'default', animation: `${crossIn} 800ms ease both`, zIndex: 1 }}
@@ -415,82 +419,86 @@ export default function FilmPlayer({ onClose }) {
       )}
 
       {/* Top bar, over the film */}
-      <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2, height: TOP_BAR + 24, pb: 3, display: 'flex', alignItems: 'center', gap: 2, px: { xs: 1.5, sm: 3 }, background: scrim('to bottom'), ...chromeFade }}>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography component="h2" id="film-title" sx={{ fontSize: '0.95rem', fontWeight: 600, lineHeight: 1.2 }}>
-            {film.title}
-          </Typography>
-          <Typography sx={{ fontFamily: 'ui-monospace, Consolas, monospace', fontSize: '0.72rem', color: 'rgba(255,255,255,0.78)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            {String(index + 1).padStart(2, '0')} / {String(scenes.length).padStart(2, '0')} · {scene.chapter}
-          </Typography>
+      {!render && (
+        <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2, height: TOP_BAR + 24, pb: 3, display: 'flex', alignItems: 'center', gap: 2, px: { xs: 1.5, sm: 3 }, background: scrim('to bottom'), ...chromeFade }}>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography component="h2" id="film-title" sx={{ fontSize: '0.95rem', fontWeight: 600, lineHeight: 1.2 }}>
+              {film.title}
+            </Typography>
+            <Typography sx={{ fontFamily: 'ui-monospace, Consolas, monospace', fontSize: '0.72rem', color: 'rgba(255,255,255,0.78)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {String(index + 1).padStart(2, '0')} / {String(scenes.length).padStart(2, '0')} · {scene.chapter}
+            </Typography>
+          </Box>
+          <ControlButton label="Close film (Esc)" onClick={onClose}>
+            <X size={20} />
+          </ControlButton>
         </Box>
-        <ControlButton label="Close film (Esc)" onClick={onClose}>
-          <X size={20} />
-        </ControlButton>
-      </Box>
+      )}
 
       {/* Controls, over the film */}
-      <Box sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 2, height: CONTROLS, px: { xs: 1.5, sm: 3 }, pt: 1.5, background: scrim('to top'), ...chromeFade }}>
-        <Box role="group" aria-label="Chapters" sx={{ display: 'flex', gap: '3px', height: 14, alignItems: 'center' }}>
-          {scenes.map((item, sceneIndex) => {
-            const progress = Math.min(1, Math.max(0, (time - item.start) / item.duration));
-            return (
-              <Tooltip key={item.id} title={`${sceneIndex + 1}. ${item.chapter}`}>
-                <Box
-                  component="button"
-                  type="button"
-                  aria-label={`Chapter ${sceneIndex + 1}: ${item.chapter}`}
-                  aria-current={sceneIndex === index ? 'step' : undefined}
-                  onClick={() => jumpTo(sceneIndex)}
-                  sx={{
-                    flex: item.duration,
-                    height: 14,
-                    p: 0,
-                    border: 0,
-                    bgcolor: 'transparent',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    '&:hover > span, &:focus-visible > span': { height: 6 },
-                    '&:focus-visible': { outline: '2px solid #fff', outlineOffset: 2 },
-                  }}
-                >
-                  <Box component="span" sx={{ position: 'relative', display: 'block', width: '100%', height: 3, borderRadius: 2, bgcolor: 'rgba(255,255,255,0.22)', overflow: 'hidden', transition: 'height 150ms ease' }}>
-                    <Box component="span" sx={{ position: 'absolute', inset: 0, bgcolor: '#fff', transformOrigin: 'left', transform: `scaleX(${progress})` }} />
+      {!render && (
+        <Box sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 2, height: CONTROLS, px: { xs: 1.5, sm: 3 }, pt: 1.5, background: scrim('to top'), ...chromeFade }}>
+          <Box role="group" aria-label="Chapters" sx={{ display: 'flex', gap: '3px', height: 14, alignItems: 'center' }}>
+            {scenes.map((item, sceneIndex) => {
+              const progress = Math.min(1, Math.max(0, (time - item.start) / item.duration));
+              return (
+                <Tooltip key={item.id} title={`${sceneIndex + 1}. ${item.chapter}`}>
+                  <Box
+                    component="button"
+                    type="button"
+                    aria-label={`Chapter ${sceneIndex + 1}: ${item.chapter}`}
+                    aria-current={sceneIndex === index ? 'step' : undefined}
+                    onClick={() => jumpTo(sceneIndex)}
+                    sx={{
+                      flex: item.duration,
+                      height: 14,
+                      p: 0,
+                      border: 0,
+                      bgcolor: 'transparent',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      '&:hover > span, &:focus-visible > span': { height: 6 },
+                      '&:focus-visible': { outline: '2px solid #fff', outlineOffset: 2 },
+                    }}
+                  >
+                    <Box component="span" sx={{ position: 'relative', display: 'block', width: '100%', height: 3, borderRadius: 2, bgcolor: 'rgba(255,255,255,0.22)', overflow: 'hidden', transition: 'height 150ms ease' }}>
+                      <Box component="span" sx={{ position: 'absolute', inset: 0, bgcolor: '#fff', transformOrigin: 'left', transform: `scaleX(${progress})` }} />
+                    </Box>
                   </Box>
-                </Box>
-              </Tooltip>
-            );
-          })}
-        </Box>
+                </Tooltip>
+              );
+            })}
+          </Box>
 
-        <Box sx={{ mt: 1, display: 'flex', alignItems: 'center', gap: { xs: 0, sm: 0.5 } }}>
-          <ControlButton label="Previous chapter (←)" onClick={previousScene}>
-            <SkipBack size={19} />
-          </ControlButton>
-          <ControlButton label={ended ? 'Watch again' : playing ? 'Pause (Space)' : 'Play (Space)'} onClick={togglePlay}>
-            {ended ? <RotateCcw size={21} /> : playing ? <Pause size={22} /> : <Play size={22} />}
-          </ControlButton>
-          <ControlButton label="Next chapter (→)" onClick={nextScene}>
-            <SkipForward size={19} />
-          </ControlButton>
-          <Typography sx={{ ml: 1, fontFamily: 'ui-monospace, Consolas, monospace', fontSize: '0.78rem', color: 'rgba(255,255,255,0.75)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
-            {formatClock(time)} / {formatClock(total)}
-          </Typography>
-          <Box sx={{ flex: 1 }} />
-          {voiceSupported && (
-            <ControlButton label={voiceOn ? 'Turn voice-over off' : 'Turn voice-over on'} onClick={toggleVoice}>
-              {voiceOn ? <Mic size={19} /> : <MicOff size={19} />}
+          <Box sx={{ mt: 1, display: 'flex', alignItems: 'center', gap: { xs: 0, sm: 0.5 } }}>
+            <ControlButton label="Previous chapter (←)" onClick={previousScene}>
+              <SkipBack size={19} />
             </ControlButton>
-          )}
-          <ControlButton label={musicOn ? 'Turn music off' : 'Turn music on'} onClick={toggleMusic}>
-            {musicOn ? <Volume2 size={19} /> : <VolumeX size={19} />}
-          </ControlButton>
-          <ControlButton label={captions ? 'Hide captions (C)' : 'Show captions (C)'} onClick={() => setCaptions((on) => !on)}>
-            {captions ? <Captions size={19} /> : <CaptionsOff size={19} />}
-          </ControlButton>
+            <ControlButton label={ended ? 'Watch again' : playing ? 'Pause (Space)' : 'Play (Space)'} onClick={togglePlay}>
+              {ended ? <RotateCcw size={21} /> : playing ? <Pause size={22} /> : <Play size={22} />}
+            </ControlButton>
+            <ControlButton label="Next chapter (→)" onClick={nextScene}>
+              <SkipForward size={19} />
+            </ControlButton>
+            <Typography sx={{ ml: 1, fontFamily: 'ui-monospace, Consolas, monospace', fontSize: '0.78rem', color: 'rgba(255,255,255,0.75)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+              {formatClock(time)} / {formatClock(total)}
+            </Typography>
+            <Box sx={{ flex: 1 }} />
+            {voiceSupported && (
+              <ControlButton label={voiceOn ? 'Turn voice-over off' : 'Turn voice-over on'} onClick={toggleVoice}>
+                {voiceOn ? <Mic size={19} /> : <MicOff size={19} />}
+              </ControlButton>
+            )}
+            <ControlButton label={musicOn ? 'Turn music off' : 'Turn music on'} onClick={toggleMusic}>
+              {musicOn ? <Volume2 size={19} /> : <VolumeX size={19} />}
+            </ControlButton>
+            <ControlButton label={captions ? 'Hide captions (C)' : 'Show captions (C)'} onClick={() => setCaptions((on) => !on)}>
+              {captions ? <Captions size={19} /> : <CaptionsOff size={19} />}
+            </ControlButton>
+          </Box>
         </Box>
-      </Box>
+      )}
     </Box>
   );
 }

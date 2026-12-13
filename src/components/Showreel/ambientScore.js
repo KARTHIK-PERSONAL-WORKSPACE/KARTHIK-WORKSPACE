@@ -51,11 +51,17 @@ function createNoise(ctx, seconds = 2) {
   return buffer;
 }
 
-export function createAmbientScore() {
+/**
+ * Live by default. With `context` (an OfflineAudioContext) nothing plays:
+ * the methods take a time `at` (s) and the whole track is rendered at once,
+ * as renderScore does for the MP4.
+ */
+export function createAmbientScore({ context } = {}) {
+  const offline = Boolean(context);
   const AudioContextClass = typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : null;
-  if (!AudioContextClass) return null;
+  if (!offline && !AudioContextClass) return null;
 
-  const ctx = new AudioContextClass();
+  const ctx = context ?? new AudioContextClass();
   const noise = createNoise(ctx);
 
   const master = ctx.createGain();
@@ -255,21 +261,21 @@ export function createAmbientScore() {
     }
   };
 
-  const setMusicLevel = (seconds = 0.8) => {
-    const now = ctx.currentTime;
+  const setMusicLevel = (seconds = 0.8, now = ctx.currentTime) => {
     const target = musicOn ? (ducked ? DUCKED_LEVEL : MUSIC_LEVEL) : 0;
-    music.gain.cancelScheduledValues(now);
+    // Offline, changes are scheduled in time order and must all be kept.
+    if (!offline) music.gain.cancelScheduledValues(now);
     music.gain.setTargetAtTime(target, now, seconds / 3);
-    pocket.gain.cancelScheduledValues(now);
+    if (!offline) pocket.gain.cancelScheduledValues(now);
     pocket.gain.setTargetAtTime(ducked ? -7 : 0, now, seconds / 3);
   };
+  const running = () => offline || ctx.state === 'running';
 
   return {
     /** Starts the music with a quick fade-in and an opening chime. */
-    start() {
+    start(now = ctx.currentTime) {
       if (closed) return;
-      ctx.resume();
-      const now = ctx.currentTime;
+      if (!offline) ctx.resume();
       step = 0;
       nextStepAt = now + 0.6;
       master.gain.cancelScheduledValues(now);
@@ -277,8 +283,24 @@ export function createAmbientScore() {
       master.gain.linearRampToValueAtTime(0.9, now + 1.2);
       // Opening: a bright chime as the film opens from a point of light.
       [84, 88, 91].forEach((note, index) => bell(note, now + 0.25 + index * 0.09, 0.03));
+      if (offline) return;
       scheduler();
       timer = window.setInterval(scheduler, 60);
+    },
+
+    /** Offline: writes every note up to `seconds`. */
+    scheduleUntil(seconds) {
+      while (nextStepAt < seconds) {
+        playStep(nextStepAt);
+        nextStepAt += STEP;
+        step += 1;
+      }
+    },
+
+    /** Offline: the music fades away at the end of the film. */
+    fadeOut(at, seconds) {
+      master.gain.setValueAtTime(0.9, at);
+      master.gain.linearRampToValueAtTime(0, at + seconds);
     },
 
     pause() {
@@ -290,9 +312,8 @@ export function createAmbientScore() {
     },
 
     /** An air whoosh as a title card opens. */
-    transition() {
-      if (closed || !musicOn || ctx.state !== 'running') return;
-      const now = ctx.currentTime;
+    transition(now = ctx.currentTime) {
+      if (closed || !musicOn || !running()) return;
       const source = ctx.createBufferSource();
       source.buffer = noise;
       const band = ctx.createBiquadFilter();
@@ -312,9 +333,8 @@ export function createAmbientScore() {
     },
 
     /** A soft chime as a title card closes onto its scene. */
-    reveal() {
-      if (closed || !musicOn || ctx.state !== 'running') return;
-      const now = ctx.currentTime;
+    reveal(now = ctx.currentTime) {
+      if (closed || !musicOn || !running()) return;
       const osc = ctx.createOscillator();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(1320, now);
@@ -331,10 +351,10 @@ export function createAmbientScore() {
     },
 
     /** Lowers the music and clears room for the voice while it speaks. */
-    duck(on) {
+    duck(on, at = ctx.currentTime) {
       if (closed) return;
       ducked = on;
-      setMusicLevel(on ? 0.45 : 1.4);
+      setMusicLevel(on ? 0.45 : 1.4, at);
     },
 
     setMusic(on) {
@@ -355,4 +375,27 @@ export function createAmbientScore() {
       window.setTimeout(() => ctx.close().catch(() => {}), 1200);
     },
   };
+}
+
+/**
+ * The whole score as one AudioBuffer, for the MP4: whooshes at each scene,
+ * chimes at each reveal, and the music lowered under each voice line.
+ * Times are in seconds: `scenes` are scene starts, `speech` is [from, to].
+ */
+export function renderScore({ seconds, scenes = [], reveals = [], speech = [], sampleRate = 48000 }) {
+  const ctx = new OfflineAudioContext(2, Math.ceil(seconds * sampleRate), sampleRate);
+  const score = createAmbientScore({ context: ctx });
+  score.start(0);
+  score.scheduleUntil(seconds);
+  scenes.slice(1).forEach((at) => score.transition(at));
+  reveals.forEach((at) => score.reveal(at));
+  speech
+    .flatMap(([from, to]) => [
+      [from, true],
+      [to, false],
+    ])
+    .sort((a, b) => a[0] - b[0])
+    .forEach(([at, on]) => score.duck(on, at));
+  score.fadeOut(Math.max(0, seconds - 3), 3);
+  return ctx.startRendering();
 }

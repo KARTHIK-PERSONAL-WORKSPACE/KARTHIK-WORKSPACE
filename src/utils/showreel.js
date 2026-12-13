@@ -32,6 +32,7 @@ export function showreelFacts({ profile, projects, skills, contributions }) {
 
   return {
     name: profile.name,
+    firstName: String(profile.name ?? '').trim().split(/\s+/)[0],
     designation: profile.designation,
     organization: profile.organization,
     workMode: String(profile.workMode ?? "").toLowerCase(),
@@ -98,6 +99,22 @@ export function buildShowreel(script, facts) {
     return entry;
   });
   return { title: script.title, scenes, total: start };
+}
+
+/**
+ * The same film with new scene lengths (ms), used when rendering the MP4:
+ * there each scene is stretched to fit its recorded voice line.
+ */
+export function retimeShowreel(film, durations) {
+  if (!Array.isArray(durations) || durations.length !== film.scenes.length) return film;
+  let start = 0;
+  const scenes = film.scenes.map((scene, index) => {
+    const duration = Math.max(scene.duration, Math.round(Number(durations[index]) || 0));
+    const entry = { ...scene, start, duration };
+    start += duration;
+    return entry;
+  });
+  return { ...film, scenes, total: start };
 }
 
 /** "1:05" */

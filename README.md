@@ -78,6 +78,22 @@ and needs no video or audio files:
 Keys: Space play/pause, ← → chapters, C captions, M mute, Esc close. Change
 the words in `src/data/showreel.js`.
 
+**Overview film as MP4:** `media/overview-film.mp4` (1920×1080, 30 fps, voice,
+music and captions) is the same film rendered to video, to download or share.
+After changing the film, render it again:
+
+```
+npm run render:film
+```
+
+`scripts/render-film.mjs` builds the site, opens the film in headless Chrome
+or Edge, steps it frame by frame and encodes it with ffmpeg. The voice-over is
+recorded with the Windows voice *Microsoft Ravi* (Indian English, male) by
+`scripts/film/voice.ps1`, and the music is rendered from the same score as
+the film. Needs Node 22+, ffmpeg on the PATH, Chrome or Edge, and Windows.
+Options: `--out`, `--width`, `--height`, `--fps`, `--seconds N` (a quick
+preview of the first N seconds).
+
 **Deep links:** every project can be linked directly, e.g. `/#project-03`.
 
 **PDF:** the print button (or Ctrl+P) gives a clean print layout with every

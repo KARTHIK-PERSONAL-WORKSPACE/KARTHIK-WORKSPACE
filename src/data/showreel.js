@@ -5,7 +5,7 @@
  * data as the page.
  *
  * Words in {braces} are filled in from the data when the film is built:
- *   {name} {designation} {organization} {workMode} {location}
+ *   {name} {firstName} {designation} {organization} {workMode} {location}
  *   {since} {experience} {projects} {live} {notLive} {domains}
  *   {technologies} {responsibilities}
  *
@@ -27,7 +27,7 @@ const showreel = {
       id: 'intro',
       scene: 'intro',
       chapter: 'Opening',
-      narration: "Hi, I'm {name}, a {designation}. This is my professional journey, from {since} to today.",
+      narration: "Hi, I'm {firstName}, a {designation}. This is my professional journey, from {since} to today.",
       hold: 1.5,
     },
     {
