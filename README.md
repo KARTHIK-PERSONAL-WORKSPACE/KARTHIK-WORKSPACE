@@ -60,14 +60,18 @@ key projects, sort order) and CSV export. The technology list is built from each
 `technologies`.
 
 **Overview film:** "Watch the overview" beside *At a glance* opens a full-screen
-film of about a minute and a half: the SNR logo, profile, the numbers, the
+film of about two minutes: the SNR logo, profile, the numbers, the
 journey, expertise, projects, technologies and contributions, all drawn from
 `src/data`, so it updates itself. Everything lives in `src/components/Showreel/`
 and needs no video or audio files:
-- **Picture:** animated in code. It's 16:9 on wide screens and taller on phones.
-- **Voice-over:** uses the browser's own speech voices; natural voices in Edge
-  and Chrome sound best.
-- **Music:** generated live with the Web Audio API.
+- **Picture:** animated in code, edge to edge on any screen. Each chapter
+  opens on a dark title card (a few words, one highlighted, with a moving
+  geometric graphic) that closes into a dot to reveal the scene. Cards are the
+  `statement` and `motif` fields in `src/data/showreel.js`.
+- **Voice-over:** uses the browser's own speech voices, preferring a male
+  Indian English voice; Edge's natural voices sound best.
+- **Music:** an upbeat piano track generated live with the Web Audio API,
+  with a whoosh on each title card. It dips under the voice.
 - **Captions:** on by default. Viewers can switch the voice, music and
   captions off.
 

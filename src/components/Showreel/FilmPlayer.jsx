@@ -15,13 +15,14 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { colors } from '../../theme/tokens';
-import { formatClock } from '../../utils/showreel';
+import { formatClock, STATEMENT_MS } from '../../utils/showreel';
 import { prefersReducedMotion } from '../../utils/scroll';
 import { createAmbientScore } from './ambientScore';
 import { facts, film } from './film';
 import { FILM_SCENES } from './sceneMap';
 import FilmBackdrop from './FilmBackdrop';
-import { crossIn, crossOut, fs, lensOpen, pushIn, sweep } from './filmMotion';
+import { crossIn, crossOut, fs, irisOpen, pushIn } from './filmMotion';
+import FilmStatement from './FilmStatement';
 import { createNarrator } from './narrator';
 
 const THEATRE = '#08111F';
@@ -141,6 +142,10 @@ export default function FilmPlayer({ onClose }) {
         }
         const nextIndex = sceneIndexAt(scenes, next);
         const target = scenes[nextIndex];
+        // A soft accent in the music as a title card opens onto its scene.
+        if (target.contentAt && next - target.start >= target.contentAt && timeRef.current - target.start < target.contentAt) {
+          scoreRef.current?.reveal();
+        }
         if (voiceRef.current && spokenRef.current !== nextIndex && next - target.start >= target.voiceAt && next < total) {
           spokenRef.current = nextIndex;
           narrator?.speak(target.spoken, {
@@ -294,7 +299,10 @@ export default function FilmPlayer({ onClose }) {
     const item = scenes[sceneIndex];
     const Scene = FILM_SCENES[item.scene];
     if (!Scene) return null;
-    const sceneLocal = leaving ? item.duration : time - item.start;
+    // A chapter with a title card shows its scene only as the card closes,
+    // so the scene's own animations start from there.
+    const sceneLocal = (leaving ? item.duration : time - item.start) - item.contentAt;
+    if (sceneLocal < 0) return null;
     const motion = reduced
       ? `${leaving ? crossOut : crossIn} ${CROSSFADE}ms ease both`
       : `${pushIn} ${item.duration + CROSSFADE}ms linear both, ${leaving ? crossOut : crossIn} ${CROSSFADE}ms ease both`;
@@ -337,6 +345,8 @@ export default function FilmPlayer({ onClose }) {
             color: colors.ink,
             overflow: 'hidden',
             cursor: 'pointer',
+            // The film opens from a single point of light.
+            animation: reduced ? 'none' : `${irisOpen} 1900ms linear 150ms both`,
             '&, & *, & *::before, & *::after': { animationPlayState: playing ? 'running' : 'paused' },
           }}
         >
@@ -345,23 +355,13 @@ export default function FilmPlayer({ onClose }) {
           {shown.previous && renderScene(shown.previous.index, shown.previous.take, true)}
           {renderScene(index, take, false)}
 
-          {/* Light sweep across each scene change */}
-          {!reduced && (
-            <Box key={`sweep-${index}-${take}`} aria-hidden sx={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
-              <Box sx={{ position: 'absolute', top: '-10%', bottom: '-10%', width: '28%', animation: `${sweep} 1300ms cubic-bezier(0.45, 0, 0.2, 1) both`, background: 'linear-gradient(100deg, rgba(248,247,243,0) 0%, rgba(255,255,255,0.75) 48%, rgba(47,84,130,0.18) 50%, rgba(255,255,255,0.75) 52%, rgba(248,247,243,0) 100%)' }} />
-            </Box>
+          {/* Title card that opens the chapter */}
+          {scene.statement && local < STATEMENT_MS + 50 && (
+            <FilmStatement key={`card-${index}-${take}`} text={scene.statement} motif={scene.motif} number={index + 1} chapter={scene.chapter} reduced={reduced} />
           )}
 
           {/* Soft vignette, for a filmed look */}
           <Box aria-hidden sx={{ position: 'absolute', inset: 0, pointerEvents: 'none', boxShadow: 'inset 0 0 calc(var(--u) * 26) rgba(14, 27, 51, 0.14)' }} />
-
-          {/* Opening: the frame opens like a lens */}
-          {!reduced && (
-            <>
-              <Box aria-hidden sx={{ position: 'absolute', left: 0, right: 0, top: 0, height: '50.5%', bgcolor: THEATRE, transformOrigin: 'top', animation: `${lensOpen} 1700ms cubic-bezier(0.7, 0, 0.2, 1) 250ms both`, pointerEvents: 'none' }} />
-              <Box aria-hidden sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '50.5%', bgcolor: THEATRE, transformOrigin: 'bottom', animation: `${lensOpen} 1700ms cubic-bezier(0.7, 0, 0.2, 1) 250ms both`, pointerEvents: 'none' }} />
-            </>
-          )}
 
           {/* Captions sit just above the controls */}
           {captions && !ended && (

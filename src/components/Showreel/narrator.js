@@ -5,23 +5,40 @@
  * not available the film still plays, with captions.
  */
 
-const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
+const synth =
+  typeof window !== "undefined" ? window.speechSynthesis : undefined;
 
 /**
- * Clearest English voice available, best first: the natural (neural) voices
- * in Edge, then Google's voices in Chrome, then the clearest Windows and
- * Apple voices. The flatter older voices come last.
+ * The voice is a male, Indian English voice, for clear and familiar speech.
+ * Best first: Edge's natural Indian male voice (Prabhat), Apple's (Rishi),
+ * Windows' (Ravi); then other natural male English voices; then any male
+ * English voice. Female voices are used only when no male voice exists.
  */
-const PREFERRED = [/natural|neural/i, /google uk english female/i, /google us english/i, /google uk english male/i, /google/i, /aria|jenny|sonia|libby|neerja|guy|ryan/i, /samantha|daniel|karen|moira/i, /mark/i, /zira/i, /heera/i, /ravi/i, /hazel|susan|george/i];
+const MALE =
+  /prabhat|rishi|ravi|hemant|madhur|ryan|guy|andrew|brian|christopher|eric|roger|steffan|thomas|william|liam|james|george|daniel|mark|david|google uk english male|\bmale\b/i;
+const NATURAL = /natural|neural|online/i;
+const isIndianEnglish = (voice) => /^en[-_]IN$/i.test(voice.lang);
+
+function rankVoice(voice) {
+  const male = MALE.test(voice.name);
+  const natural = NATURAL.test(voice.name);
+  if (male && isIndianEnglish(voice) && natural) return 0;
+  if (male && isIndianEnglish(voice)) return 1;
+  if (male && natural) return 2;
+  if (/google uk english male/i.test(voice.name)) return 3;
+  if (male) return 4;
+  if (isIndianEnglish(voice)) return 5;
+  return 6;
+}
 
 function pickVoice() {
   const voices = synth?.getVoices?.() ?? [];
   const english = voices.filter((voice) => /^en(-|_|$)/i.test(voice.lang));
-  const rank = (voice) => {
-    const index = PREFERRED.findIndex((pattern) => pattern.test(voice.name));
-    return index === -1 ? PREFERRED.length : index;
-  };
-  return english.sort((a, b) => rank(a) - rank(b))[0] ?? voices[0] ?? null;
+  return (
+    [...english].sort((a, b) => rankVoice(a) - rankVoice(b))[0] ??
+    voices[0] ??
+    null
+  );
 }
 
 /** Splits a line at sentence breaks and colons so the voice pauses naturally. */
@@ -41,11 +58,18 @@ export function createNarrator() {
   };
   if (synth) {
     loadVoice();
-    synth.addEventListener?.('voiceschanged', loadVoice);
+    synth.addEventListener?.("voiceschanged", loadVoice);
   }
 
   return {
-    supported: Boolean(synth && typeof window.SpeechSynthesisUtterance === 'function'),
+    supported: Boolean(
+      synth && typeof window.SpeechSynthesisUtterance === "function",
+    ),
+
+    /** Name of the voice in use, e.g. "Microsoft Ravi - English (India)". */
+    get voiceName() {
+      return voice?.name ?? null;
+    },
 
     /** Speaks a line; `onStart` and `onEnd` let the music duck under the voice. */
     speak(text, { onStart, onEnd } = {}) {
@@ -68,10 +92,10 @@ export function createNarrator() {
           utterance.voice = voice;
           utterance.lang = voice.lang;
         } else {
-          utterance.lang = 'en-GB';
+          utterance.lang = "en-GB";
         }
         // A touch slower than normal speech: clearer over music.
-        utterance.rate = /natural|neural|google/i.test(voice?.name ?? '') ? 0.95 : 0.9;
+        utterance.rate = NATURAL.test(voice?.name ?? "") ? 0.95 : 0.9;
         utterance.pitch = 1;
         utterance.volume = 1;
         utterance.onstart = () => {
@@ -110,7 +134,7 @@ export function createNarrator() {
 
     dispose() {
       this.cancel();
-      synth?.removeEventListener?.('voiceschanged', loadVoice);
+      synth?.removeEventListener?.("voiceschanged", loadVoice);
     },
   };
 }

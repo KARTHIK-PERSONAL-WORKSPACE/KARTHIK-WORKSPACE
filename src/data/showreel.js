@@ -12,6 +12,11 @@
  * The film opens with a self-introduction. The company is shown by its logo,
  * so the narration does not need to name it.
  *
+ * `statement` (optional) is a short title card that opens the chapter, in
+ * the style of a kinetic corporate film: a few words on a dark card, with
+ * the *starred* words highlighted. It uses the same {braces} as narration.
+ * `motif` picks the moving graphic behind it: orbits, dots, ticks or scatter.
+ *
  * `scene` picks the visual (components/Showreel/scenes). Durations are
  * worked out from the narration length; `hold` adds extra seconds.
  */
@@ -28,12 +33,16 @@ const showreel = {
     {
       id: 'profile',
       scene: 'profile',
+      statement: 'Onsite in *{location}*',
+      motif: 'scatter',
       chapter: 'Profile',
       narration: 'I work {workMode} in {location}, building full-stack web, mobile and GenAI applications.',
     },
     {
       id: 'glance',
       scene: 'glance',
+      statement: '{experience} of *building*',
+      motif: 'dots',
       chapter: 'At a glance',
       narration:
         'In {experience}, I have worked on {projects} projects, {live} of them live, across {domains} technical domains.',
@@ -41,6 +50,8 @@ const showreel = {
     {
       id: 'journey',
       scene: 'journey',
+      statement: 'One step at a *time*',
+      motif: 'ticks',
       chapter: 'Journey',
       narration:
         'I joined as a frontend developer and grew step by step: dashboards and websites, then election products across web, mobile and cloud, then microservices and AI, and now full-stack web, mobile and GenAI delivery.',
@@ -48,12 +59,16 @@ const showreel = {
     {
       id: 'expertise',
       scene: 'expertise',
+      statement: 'Across the *whole stack*',
+      motif: 'orbits',
       chapter: 'Expertise',
       narration: 'My work covers the whole stack: web and mobile interfaces, AI, backend services, databases and the cloud.',
     },
     {
       id: 'projects',
       scene: 'projects',
+      statement: '{projects} projects, {live} *live*',
+      motif: 'dots',
       chapter: 'Projects',
       narration:
         '{live} applications are live today, from a 3D digital twin for railway stations to inventory, visitor and certificate systems. The other {notLive} are in testing, waiting on cloud and infrastructure setup, or running on local workstations.',
@@ -62,6 +77,8 @@ const showreel = {
     {
       id: 'technologies',
       scene: 'technologies',
+      statement: '{technologies} *technologies*',
+      motif: 'orbits',
       chapter: 'Technologies',
       narration:
         '{technologies} technologies across {domains} areas: from React and React Native to LangChain and Docker, and now NVIDIA Omniverse.',
@@ -70,6 +87,8 @@ const showreel = {
     {
       id: 'contributions',
       scene: 'contributions',
+      statement: 'Beyond the *code*',
+      motif: 'scatter',
       chapter: 'Beyond code',
       narration:
         'Beyond code, I handle {responsibilities} responsibilities: planning the work, delivering it end to end, and coordinating with clients and the team.',
