@@ -1,8 +1,8 @@
 import { Box } from '@mui/material';
-import { brand, categories, contributions, contributionStages, metrics, profile, projects, skills, timeline } from '../../data';
+import { brand, categories, contributions, contributionStages, fieldActivities, metrics, profile, projects, skills, timeline } from '../../data';
 import { areaTones, colors, fonts } from '../../theme/tokens';
 import DataIcon from '../common/DataIcon';
-import { countAt, drift, enter, fs, pulse, ring, shine, tracking, travel, u } from './filmMotion';
+import { countAt, drift, enter, fillX, fillY, fs, pulse, ring, shine, tracking, travel, u, walkX, walkY } from './filmMotion';
 
 /**
  * The scenes of the overview film. Each one reads the portfolio data, so the
@@ -510,7 +510,140 @@ export function Contributions({ portrait }) {
   );
 }
 
-/* 9 · Close -------------------------------------------------------------- */
+/* 9 · Field operations: election cameras -------------------------------- */
+export function Elections({ local, portrait }) {
+  const activity = fieldActivities.find((item) => item.id === 'tn-elections-2026');
+  if (!activity) return null;
+  const stepAt = (index) => 900 + index * 1500; // each step as the voice reaches it
+  const cameras = countAt(100000, local, 300, 2400).toLocaleString('en-IN');
+  return (
+    <Frame>
+      <Chapter>Field operations · {activity.context}</Chapter>
+      <Box sx={{ display: 'grid', gridTemplateColumns: portrait ? '1fr' : 'minmax(0, 0.85fr) minmax(0, 1.15fr)', gap: portrait ? u(4) : u(7), alignItems: 'center' }}>
+        <Box>
+          <Box sx={{ fontSize: fs(portrait ? 8 : 9.5, 30), lineHeight: 1, letterSpacing: '-0.03em', color: colors.ink, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', ...enter(200) }}>
+            ~{cameras}
+          </Box>
+          <Box sx={{ mt: u(1), fontSize: fs(2.2, 12), color: colors.inkSoft, ...enter(500) }}>cameras · around 1 lakh</Box>
+          <Box sx={{ mt: u(2.5), fontSize: fs(2.7, 14), fontWeight: 600, color: colors.ink, lineHeight: 1.25, ...enter(700) }}>{activity.title}</Box>
+          {!portrait && (
+            <Box sx={{ mt: u(1), fontSize: fs(1.75, 12), color: colors.inkMuted, maxWidth: u(62), lineHeight: 1.45, ...enter(900) }}>
+              From the warehouse to the field, and on to the district coordinators.
+            </Box>
+          )}
+        </Box>
+        <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gridTemplateColumns: portrait ? '1fr' : 'repeat(2, minmax(0, 1fr))', gap: portrait ? u(1.6) : u(1.6) }}>
+          {activity.steps.map((step, index) => (
+            <Box
+              component="li"
+              key={step.title}
+              sx={{ position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', gap: u(1.6), px: u(2), py: portrait ? u(1.2) : u(1.8), bgcolor: '#fff', border: `1px solid ${colors.border}`, borderRadius: u(1.2), ...enter(stepAt(index), 'pop') }}
+            >
+              <Box sx={{ width: u(5), height: u(5), minWidth: 26, minHeight: 26, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: u(1), bgcolor: colors.accentSoft, color: colors.accent, '& svg': { width: '54%', height: '54%' } }}>
+                <DataIcon name={step.icon} size={20} strokeWidth={1.7} />
+              </Box>
+              <Box sx={{ minWidth: 0 }}>
+                <Box sx={{ ...MONO, fontSize: fs(1.25, 9), color: colors.accent }}>{String(index + 1).padStart(2, '0')}</Box>
+                <Box sx={{ fontSize: fs(1.9, 12), fontWeight: 600, color: colors.ink, lineHeight: 1.25 }}>{step.title}</Box>
+              </Box>
+              {/* A line that draws under each step as it is reached */}
+              <Box aria-hidden sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '2px', bgcolor: colors.accent, ...enter(stepAt(index) + 250, 'draw') }} />
+            </Box>
+          ))}
+        </Box>
+      </Box>
+    </Frame>
+  );
+}
+
+/* 10 · Field operations: onsite 3D survey ---------------------------------- */
+const SURVEY_OUTPUTS = ['3D scan data', 'Building information modelling', '3D plans', 'Digital twin'];
+
+export function Survey({ portrait }) {
+  const activity = fieldActivities.find((item) => item.id === 'nashik-3d-survey');
+  if (!activity) return null;
+  const places = activity.places ?? [];
+  const count = places.length;
+  const WALK_AT = 1200;
+  const WALK_MS = 7200; // the walk from the first station to the last
+  const reachAt = (index) => WALK_AT + (index / Math.max(1, count - 1)) * WALK_MS;
+  const outputsAt = reachAt(count - 1) + 500;
+  const NODE = portrait ? 4 : 3.4; // station marker size (film units)
+  const still = { '@media (prefers-reduced-motion: reduce)': { animation: 'none' } };
+
+  const node = (index) => (
+    <Box sx={{ position: 'relative', width: u(NODE), height: u(NODE), minWidth: 16, minHeight: 16, flexShrink: 0, borderRadius: '50%', border: `2px solid ${colors.accent}`, bgcolor: colors.canvas, zIndex: 1 }}>
+      <Box sx={{ position: 'absolute', inset: '18%', borderRadius: '50%', bgcolor: colors.accent, ...enter(reachAt(index), 'pop') }} />
+    </Box>
+  );
+  const walker = (
+    <Box sx={{ width: u(NODE + 2.4), height: u(NODE + 2.4), minWidth: 24, minHeight: 24, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: colors.ink, color: '#fff', boxShadow: `0 0 0 ${u(1)} rgba(47, 84, 130, 0.18)`, '& svg': { width: '52%', height: '52%' } }}>
+      <DataIcon name="survey" size={18} strokeWidth={1.8} />
+    </Box>
+  );
+
+  return (
+    <Frame>
+      <Chapter>Onsite survey · Nashik Simhastha Kumbh Mela 2027</Chapter>
+      <Box sx={{ display: 'flex', alignItems: 'baseline', gap: u(2), ...enter(200) }}>
+        <Box sx={{ fontSize: fs(portrait ? 9 : 10, 32), lineHeight: 1, letterSpacing: '-0.03em', color: colors.ink }}>{count}</Box>
+        <Box sx={{ fontSize: fs(2.2, 12), color: colors.inkSoft, lineHeight: 1.35 }}>railway stations, walked with a satellite-based 3D scanner</Box>
+      </Box>
+
+      {portrait ? (
+        /* The route, top to bottom */
+        <Box sx={{ position: 'relative', mt: u(4), pl: u(NODE + 4) }}>
+          <Box aria-hidden sx={{ position: 'absolute', left: u(NODE / 2 + 1.2), top: u(NODE / 2), bottom: u(NODE / 2), width: '2px', bgcolor: colors.borderStrong }}>
+            <Box sx={{ position: 'absolute', left: 0, top: 0, width: '100%', bgcolor: colors.accent, animation: `${fillY} ${WALK_MS}ms linear ${WALK_AT}ms both`, ...still }} />
+            <Box sx={{ position: 'absolute', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 2, animation: `${walkY} ${WALK_MS}ms linear ${WALK_AT}ms both`, ...still }}>{walker}</Box>
+          </Box>
+          <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0, display: 'flex', flexDirection: 'column', gap: u(3.4) }}>
+            {places.map((place, index) => (
+              <Box component="li" key={place} sx={{ position: 'relative', display: 'flex', alignItems: 'center', minHeight: u(NODE), ...enter(300 + index * 120, 'fade') }}>
+                <Box sx={{ position: 'absolute', left: `calc(${u(-(NODE + 4) + 1.2)})` }}>{node(index)}</Box>
+                <Box sx={{ ...MONO, fontSize: fs(1.4, 10), color: colors.inkMuted, mr: u(1.6) }}>{String(index + 1).padStart(2, '0')}</Box>
+                <Box sx={{ fontSize: fs(2.4, 13), fontWeight: 600, color: colors.ink }}>{place}</Box>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+      ) : (
+        /* The route, left to right */
+        <Box sx={{ position: 'relative', mt: u(6), mx: u(2) }}>
+          <Box aria-hidden sx={{ position: 'absolute', left: u(NODE / 2), right: u(NODE / 2), top: u(NODE / 2), height: '2px', mt: '-1px', bgcolor: colors.borderStrong }}>
+            <Box sx={{ position: 'absolute', left: 0, top: 0, height: '100%', bgcolor: colors.accent, animation: `${fillX} ${WALK_MS}ms linear ${WALK_AT}ms both`, ...still }} />
+            <Box sx={{ position: 'absolute', top: '50%', transform: 'translate(-50%, -50%)', zIndex: 2, animation: `${walkX} ${WALK_MS}ms linear ${WALK_AT}ms both`, ...still }}>{walker}</Box>
+          </Box>
+          <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0, display: 'flex', justifyContent: 'space-between' }}>
+            {places.map((place, index) => (
+              <Box component="li" key={place} sx={{ display: 'flex', flexDirection: 'column', alignItems: index === 0 ? 'flex-start' : index === count - 1 ? 'flex-end' : 'center', width: u(NODE), overflow: 'visible', ...enter(300 + index * 120, 'fade') }}>
+                {node(index)}
+                <Box sx={{ mt: u(2.4), textAlign: index === 0 ? 'left' : index === count - 1 ? 'right' : 'center', whiteSpace: 'nowrap', ...enter(reachAt(index), 'rise') }}>
+                  <Box sx={{ ...MONO, fontSize: fs(1.35, 10), color: colors.inkMuted }}>{String(index + 1).padStart(2, '0')}</Box>
+                  <Box sx={{ mt: u(0.4), fontSize: fs(2.2, 12), fontWeight: 600, color: colors.ink }}>{place}</Box>
+                </Box>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+      )}
+
+      {/* What the scans became */}
+      <Box component="ol" aria-label="Scan data used for" sx={{ listStyle: 'none', m: 0, mt: portrait ? u(4) : u(6), p: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: u(1.2) }}>
+        {SURVEY_OUTPUTS.map((output, index) => (
+          <Box component="li" key={output} sx={{ display: 'flex', alignItems: 'center', gap: u(1.2), ...enter(outputsAt + index * 450, 'pop') }}>
+            {index > 0 && <Box aria-hidden component="span" sx={{ color: colors.accent, fontSize: fs(2, 12) }}>→</Box>}
+            <Box component="span" sx={{ px: u(1.6), py: u(0.8), fontSize: fs(1.7, 11), fontWeight: 500, color: index === SURVEY_OUTPUTS.length - 1 ? '#fff' : colors.inkSoft, bgcolor: index === SURVEY_OUTPUTS.length - 1 ? colors.accent : '#fff', border: `1px solid ${index === SURVEY_OUTPUTS.length - 1 ? colors.accent : colors.border}`, borderRadius: u(1), whiteSpace: 'nowrap' }}>
+              {output}
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    </Frame>
+  );
+}
+
+/* 11 · Close -------------------------------------------------------------- */
 export function Outro() {
   return (
     <Frame center sx={{ pb: 'calc(var(--caption-room) + var(--u) * 7)' }}>

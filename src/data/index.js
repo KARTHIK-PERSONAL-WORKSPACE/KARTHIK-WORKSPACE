@@ -9,6 +9,7 @@ import { brand } from './brand';
 import rawCategories from './categories';
 import contributions, { contributionStages } from './contributions';
 import { evidenceTypes } from './evidence';
+import fieldActivities from './fieldActivities';
 import navigation from './navigation';
 import profile from './profile';
 import rawProjects from './projects';
@@ -34,6 +35,7 @@ export {
   contributions,
   contributionStages,
   evidenceTypeById,
+  fieldActivities,
   metrics,
   navigation,
   profile,

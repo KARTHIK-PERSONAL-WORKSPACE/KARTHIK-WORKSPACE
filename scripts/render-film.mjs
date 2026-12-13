@@ -4,6 +4,7 @@
  *
  *   npm run render:film            → media/overview-film.mp4 (1920×1080, 30 fps)
  *   node scripts/render-film.mjs --out media/film.mp4 --width 1280 --height 720 --fps 30
+ *   node scripts/render-film.mjs --from 90 --seconds 20 --out preview.mp4   (quick silent preview of a segment)
  *
  * How it works, with nothing extra to install (needs Node 22+, ffmpeg on the
  * PATH, Chrome or Edge, and Windows for the voice):
@@ -40,7 +41,8 @@ const DEBUG_PORT = Number(option('debug-port', 9339));
 const VOICE = option('voice', 'Microsoft Ravi');
 const SKIP_BUILD = args.includes('--skip-build');
 const KEEP = args.includes('--keep-temp');
-const LIMIT = Number(option('seconds', 0)); // render only the first N seconds (for a quick check)
+const LIMIT = Number(option('seconds', 0)); // render only N seconds (for a quick check)
+const FROM = Number(option('from', 0)); // start the check at this second (video only, no audio)
 
 const BROWSERS = [
   option('browser', ''),
@@ -307,14 +309,16 @@ async function main() {
     await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__FILM_RENDER__ = ${JSON.stringify({ durations })};\n${CLOCK}` });
     await load();
     const timeline = await cdp.evaluate('JSON.parse(JSON.stringify(window.__filmRender.film))');
-    const total = LIMIT > 0 ? Math.min(timeline.total, LIMIT * 1000) : timeline.total;
+    const total = LIMIT > 0 ? Math.min(timeline.total, (FROM + LIMIT) * 1000) : timeline.total;
     const seconds = total / 1000;
     log(`Timeline: ${seconds.toFixed(1)} s at ${WIDTH}×${HEIGHT}, ${FPS} fps.`);
+    log(`Chapters: ${timeline.scenes.map((scene) => `${scene.chapter} ${(scene.start / 1000).toFixed(1)}s`).join(' · ')}`);
 
     // 5. Music, rendered offline in the page with the same score.
-    log('Rendering the music…');
+    if (FROM > 0) log('Preview from a later point: no audio.');
+    else log('Rendering the music…');
     const speech = timeline.scenes.map((scene, index) => [(scene.start + scene.voiceAt) / 1000, (scene.start + scene.voiceAt + voiceMs[index]) / 1000]);
-    const size = await cdp.evaluate(
+    const size = FROM > 0 ? 0 : await cdp.evaluate(
       MUSIC_IN_PAGE({
         seconds: seconds + 0.5,
         scenes: timeline.scenes.map((scene) => scene.start / 1000),
@@ -330,12 +334,13 @@ async function main() {
     // 6. Frames → ffmpeg (video only), with a fade to dark at the end.
     const videoFile = join(temp, 'video.mp4');
     const frameCount = Math.ceil(seconds * FPS);
+    const firstFrame = Math.min(frameCount - 1, Math.round(FROM * FPS));
     const encoder = spawn(
       'ffmpeg',
       [
         '-y', '-loglevel', 'error',
         '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-        '-vf', `fade=t=out:st=${Math.max(0, seconds - 1.2).toFixed(2)}:d=1.2`,
+        '-vf', FROM > 0 ? 'null' : `fade=t=out:st=${Math.max(0, seconds - 1.2).toFixed(2)}:d=1.2`,
         '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', String(FPS),
         videoFile,
       ],
@@ -347,6 +352,7 @@ async function main() {
     for (let frame = 0; frame < frameCount; frame += 1) {
       if (frame > 0) await cdp.evaluate(`window.__clock.advance(${step})`);
       else await cdp.evaluate('window.__clock.advance(0)');
+      if (frame < firstFrame) continue; // fast-forward to --from
       const shot = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 94, optimizeForSpeed: false });
       if (!encoder.stdin.write(Buffer.from(shot.data, 'base64'))) await once(encoder.stdin, 'drain');
       if (frame % (FPS * 5) === 0) {
@@ -357,6 +363,13 @@ async function main() {
     encoder.stdin.end();
     const [code] = await once(encoder, 'close');
     if (code !== 0) throw new Error(`ffmpeg (video) exited with ${code}`);
+
+    if (FROM > 0) {
+      mkdirSync(dirname(OUT), { recursive: true });
+      run('ffmpeg', ['-y', '-loglevel', 'error', '-i', videoFile, '-c', 'copy', '-movflags', '+faststart', OUT]);
+      log(`Preview done: ${OUT}`);
+      return;
+    }
 
     // 7. Voice + music → final MP4.
     log('Mixing the audio and writing the MP4…');

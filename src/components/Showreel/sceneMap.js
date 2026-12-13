@@ -1,4 +1,4 @@
-import { Contributions, Expertise, Glance, Intro, Journey, Outro, Profile, Projects, Technologies } from './FilmScenes';
+import { Contributions, Elections, Expertise, Glance, Intro, Journey, Outro, Profile, Projects, Survey, Technologies } from './FilmScenes';
 
 /** Scene keys used in data/showreel.js, mapped to their visuals. */
 export const FILM_SCENES = {
@@ -10,5 +10,7 @@ export const FILM_SCENES = {
   projects: Projects,
   technologies: Technologies,
   contributions: Contributions,
+  elections: Elections,
+  survey: Survey,
   outro: Outro,
 };

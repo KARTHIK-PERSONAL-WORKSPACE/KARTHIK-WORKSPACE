@@ -5,6 +5,7 @@ const navigation = [
   { id: 'projects', label: 'Projects' },
   { id: 'technical-exposure', label: 'Technical Exposure' },
   { id: 'contributions', label: 'Contributions' },
+  { id: 'field-operations', label: 'Field Work' },
 ];
 
 export default navigation;

@@ -1,5 +1,6 @@
 import { Box } from '@mui/material';
 import Contributions from './components/Contributions/Contributions';
+import FieldOperations from './components/FieldOperations/FieldOperations';
 import Introduction from './components/Introduction/Introduction';
 import Journey from './components/Journey/Journey';
 import Navigation from './components/Navigation/Navigation';
@@ -38,6 +39,7 @@ export default function App() {
         <ProjectDirectory />
         <TechnicalExposure />
         <Contributions />
+        <FieldOperations />
       </Box>
     </>
   );

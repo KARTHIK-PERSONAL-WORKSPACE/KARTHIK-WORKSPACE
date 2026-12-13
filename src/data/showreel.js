@@ -94,6 +94,24 @@ const showreel = {
         'Beyond code, I handle {responsibilities} responsibilities: planning the work, delivering it end to end, and coordinating with clients and the team.',
     },
     {
+      id: 'elections',
+      scene: 'elections',
+      chapter: 'Election operations',
+      statement: 'Around *1 lakh* cameras',
+      motif: 'scatter',
+      narration:
+        'Beyond the projects, I coordinated the camera operation for the Tamil Nadu Assembly Elections 2026: working with the warehouse, managing the team, dispatching around one lakh cameras, packaging end to end, supporting field installation, and copying and dispatching the data to the district coordinators.',
+    },
+    {
+      id: 'survey',
+      scene: 'survey',
+      chapter: 'Onsite survey',
+      statement: 'Five stations, *on foot*',
+      motif: 'ticks',
+      narration:
+        'For the Nashik Kumbh railway project, I surveyed all five stations on site with the 3D scanning team, walking each one with a satellite-based 3D scanner to collect the data for building information modelling, the 3D plans and the digital twin.',
+    },
+    {
       id: 'outro',
       scene: 'outro',
       chapter: 'Thank you',

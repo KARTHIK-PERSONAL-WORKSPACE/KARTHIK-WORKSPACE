@@ -73,6 +73,24 @@ export const drift = keyframes`
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 `;
+/** The surveyor's walk along the five stations, across or down. */
+export const walkX = keyframes`
+  from { left: 0%; }
+  to { left: 100%; }
+`;
+export const walkY = keyframes`
+  from { top: 0%; }
+  to { top: 100%; }
+`;
+/** The route behind the surveyor fills in as they walk. */
+export const fillX = keyframes`
+  from { width: 0%; }
+  to { width: 100%; }
+`;
+export const fillY = keyframes`
+  from { height: 0%; }
+  to { height: 100%; }
+`;
 export const ring = keyframes`
   0% { transform: scale(1); opacity: 0.55; }
   100% { transform: scale(1.5); opacity: 0; }
