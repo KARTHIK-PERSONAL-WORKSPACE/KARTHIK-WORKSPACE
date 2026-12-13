@@ -25,6 +25,7 @@ All content lives in `src/data/`. Components never hold content.
 | `brand.js` | Organization name and logos (`assets/images/snr-logo-xl.svg` full logo, `snr-logo-sm.svg` emblem) used in the hero and as the favicon |
 | `skills.js` | Technologies grouped by work area. Drives the Technical Exposure area stats (click an area to highlight it), the technology tiles (one icon tile per technology, coloured by area) and the scrolling band; areas with no technologies are hidden. Tile icons are mapped in `components/TechnicalExposure/technologyIcons.js` |
 | `contributions.js` | Organizational responsibilities, each placed in a stage (`plan`, `deliver`, `coordinate`). Shown as a simple tree diagram, a branch per stage |
+| `fieldActivities.js` | Field operations outside the software projects (Tamil Nadu Assembly Elections 2026 camera operations, Nashik Kumbh onsite 3D survey): steps, scale and related project. Shown in *Field operations* and in the film |
 | `timeline.js` | Professional journey milestones |
 | `evidence.js` | Evidence types used in each project's detail panel |
 | `navigation.js` | Sticky navigation items |
@@ -60,8 +61,9 @@ key projects, sort order) and CSV export. The technology list is built from each
 `technologies`.
 
 **Overview film:** "Watch the overview" beside *At a glance* opens a full-screen
-film of about two minutes: the SNR logo, profile, the numbers, the
-journey, expertise, projects, technologies and contributions, all drawn from
+film of under three minutes: the SNR logo, profile, the numbers, the
+journey, expertise, projects, technologies, contributions and field
+operations, all drawn from
 `src/data`, so it updates itself. Everything lives in `src/components/Showreel/`
 and needs no video or audio files:
 - **Picture:** animated in code, edge to edge on any screen. Each chapter
